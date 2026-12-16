@@ -22,7 +22,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // Hardcoded users for prototype
 const MOCK_USERS: User[] = [
-  { id: "1", idNumber: "2026-0001", name: "Juan Dela Cruz", role: "student" },
+  { id: "1", idNumber: "2026-0001", name: "Rayan Abdullah", role: "student" },
   { id: "2", idNumber: "2026-0002", name: "Maria Santos", role: "student" },
   { id: "3", email: "hirer@msu.edu.ph", name: "HR Department", role: "hirer" },
   { id: "4", email: "admin@msu.edu.ph", name: "System Admin", role: "admin" },

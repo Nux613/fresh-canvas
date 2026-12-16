@@ -149,7 +149,7 @@ export default function Auth() {
                 <Input
                   id="name"
                   type="text"
-                  placeholder="Juan Dela Cruz"
+                  placeholder="Rayan Abdullah"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className="mt-1"
