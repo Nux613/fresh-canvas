@@ -5,10 +5,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { JobsProvider } from "@/contexts/JobsContext";
+import { ApplicationsProvider } from "@/contexts/ApplicationsContext";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Jobs from "./pages/Jobs";
+import MyApplications from "./pages/MyApplications";
 import Hire from "./pages/Hire";
 import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
@@ -19,6 +21,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
       <JobsProvider>
+      <ApplicationsProvider>
       <TooltipProvider>
         <Toaster />
         <Sonner />
@@ -31,6 +34,14 @@ const App = () => (
               element={
                 <ProtectedRoute allowedRoles={["student"]}>
                   <Jobs />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/applications"
+              element={
+                <ProtectedRoute allowedRoles={["student"]}>
+                  <MyApplications />
                 </ProtectedRoute>
               }
             />
@@ -55,6 +66,7 @@ const App = () => (
           </Routes>
         </BrowserRouter>
       </TooltipProvider>
+      </ApplicationsProvider>
       </JobsProvider>
     </AuthProvider>
   </QueryClientProvider>

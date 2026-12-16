@@ -2,7 +2,20 @@ import { useState } from "react";
 import { MapPin, Clock, DollarSign, Building, Bookmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
+import { useApplications } from "@/contexts/ApplicationsContext";
+import { hasApplied } from "@/lib/applicationsStore";
 
 export interface Job {
   id: string;
@@ -26,8 +39,37 @@ interface JobCardProps {
 export function JobCard({ job, className, style }: JobCardProps) {
   const { toast } = useToast();
   const [isBookmarked, setIsBookmarked] = useState(false);
+  const { user } = useAuth();
+  const { applications, apply } = useApplications();
+  const [isApplyOpen, setIsApplyOpen] = useState(false);
+  const [applicantName, setApplicantName] = useState("");
+  const [message, setMessage] = useState("");
+  const isStudent = user?.role === "student";
+  const alreadyApplied = isStudent && hasApplied(applications, job.id, user.id);
 
   const handleApply = () => {
+    if (!isStudent) {
+      toast({
+        title: "Student login required",
+        description: "Please log in as a student to apply for jobs.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setApplicantName(user.name);
+    setMessage("");
+    setIsApplyOpen(true);
+  };
+
+  const handleSubmitApplication = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isStudent) return;
+    if (!applicantName.trim()) {
+      toast({ title: "Missing name", description: "Please enter your name.", variant: "destructive" });
+      return;
+    }
+    apply({ jobId: job.id, studentId: user.id, studentName: applicantName.trim(), message: message.trim() });
+    setIsApplyOpen(false);
     toast({
       title: "Application Submitted!",
       description: `You applied for ${job.title} at ${job.company}`,
@@ -120,11 +162,53 @@ export function JobCard({ job, className, style }: JobCardProps) {
           >
             <Bookmark className={cn("w-4 h-4", isBookmarked && "fill-current")} />
           </Button>
-          <Button variant="gold" size="sm" onClick={handleApply}>
-            Apply Now
+          <Button variant="gold" size="sm" onClick={handleApply} disabled={alreadyApplied}>
+            {alreadyApplied ? "Applied" : "Apply Now"}
           </Button>
         </div>
       </div>
+
+      <Dialog open={isApplyOpen} onOpenChange={setIsApplyOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Apply for {job.title}</DialogTitle>
+            <DialogDescription>{job.company}</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleSubmitApplication} className="grid gap-4">
+            <div>
+              <label htmlFor={`apply-name-${job.id}`} className="text-sm font-medium text-foreground mb-2 block">
+                Name
+              </label>
+              <Input
+                id={`apply-name-${job.id}`}
+                value={applicantName}
+                onChange={(e) => setApplicantName(e.target.value)}
+                placeholder="Your full name"
+              />
+            </div>
+            <div>
+              <label htmlFor={`apply-message-${job.id}`} className="text-sm font-medium text-foreground mb-2 block">
+                Message
+              </label>
+              <Textarea
+                id={`apply-message-${job.id}`}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Tell the hirer why you're a good fit..."
+                rows={4}
+              />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setIsApplyOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="gold">
+                Submit Application
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

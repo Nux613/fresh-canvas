@@ -10,6 +10,8 @@ import { JOB_CATEGORIES } from "@/data/mockJobs";
 import { useAuth } from "@/contexts/AuthContext";
 import { useJobs } from "@/contexts/JobsContext";
 import { jobsPostedBy, JobStatus } from "@/lib/jobsStore";
+import { useApplications } from "@/contexts/ApplicationsContext";
+import { applicationsForJobs, ApplicationStatus } from "@/lib/applicationsStore";
 import type { Job } from "@/components/cards/JobCard";
 
 const STATUS_STYLES: Record<JobStatus, { label: string; className: string }> = {
@@ -18,11 +20,19 @@ const STATUS_STYLES: Record<JobStatus, { label: string; className: string }> = {
   rejected: { label: "Rejected", className: "bg-destructive/10 text-destructive" },
 };
 
+const APPLICATION_STATUS_STYLES: Record<ApplicationStatus, { label: string; className: string }> = {
+  pending: { label: "Pending", className: "bg-secondary/20 text-secondary-foreground" },
+  accepted: { label: "Accepted", className: "bg-forest/10 text-forest-emerald" },
+  rejected: { label: "Rejected", className: "bg-destructive/10 text-destructive" },
+};
+
 export default function Hire() {
   const { toast } = useToast();
   const { user } = useAuth();
   const { jobs, postJob } = useJobs();
   const myJobs = jobsPostedBy(jobs, user!.id);
+  const { applications, acceptApplication, rejectApplication } = useApplications();
+  const myApplications = applicationsForJobs(applications, myJobs.map((job) => job.id));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
@@ -363,6 +373,58 @@ export default function Hire() {
                   ) : (
                     <p className="text-sm text-muted-foreground">
                       You haven't posted any jobs yet.
+                    </p>
+                  )}
+                </div>
+
+                {/* Applications */}
+                <div className="bg-card rounded-xl border border-border p-6 md:p-8 mt-8">
+                  <h2 className="font-display text-xl font-semibold text-foreground mb-6">
+                    Applications
+                  </h2>
+                  {myApplications.length > 0 ? (
+                    <ul className="space-y-3">
+                      {myApplications.map((application) => {
+                        const job = myJobs.find((j) => j.id === application.jobId);
+                        return (
+                          <li
+                            key={application.id}
+                            data-testid="job-application"
+                            className="p-4 rounded-lg border border-border"
+                          >
+                            <div className="flex items-start justify-between gap-4">
+                              <div className="min-w-0">
+                                <p className="font-medium text-foreground truncate">{application.studentName}</p>
+                                <p className="text-sm text-muted-foreground truncate">
+                                  {job?.title} · Applied {application.appliedAt}
+                                </p>
+                              </div>
+                              <span
+                                className={`text-xs font-semibold px-3 py-1 rounded-full shrink-0 ${APPLICATION_STATUS_STYLES[application.status].className}`}
+                              >
+                                {APPLICATION_STATUS_STYLES[application.status].label}
+                              </span>
+                            </div>
+                            {application.message && (
+                              <p className="text-sm text-muted-foreground mt-3">"{application.message}"</p>
+                            )}
+                            {application.status === "pending" && (
+                              <div className="flex gap-2 mt-4">
+                                <Button size="sm" variant="gold" onClick={() => acceptApplication(application.id)}>
+                                  Accept
+                                </Button>
+                                <Button size="sm" variant="outline" onClick={() => rejectApplication(application.id)}>
+                                  Reject
+                                </Button>
+                              </div>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      No one has applied to your jobs yet.
                     </p>
                   )}
                 </div>

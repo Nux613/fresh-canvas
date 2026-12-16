@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, Briefcase, Users, BarChart3, LogOut, User } from "lucide-react";
+import { Menu, X, Briefcase, Users, BarChart3, LogOut, User, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -20,6 +20,7 @@ export function Navbar() {
       case "student":
         return [
           { href: "/jobs", label: "Find Jobs", icon: Briefcase },
+          { href: "/applications", label: "My Applications", icon: FileText },
         ];
       case "hirer":
         return [
