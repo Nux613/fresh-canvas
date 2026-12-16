@@ -1,0 +1,60 @@
+import type { Job } from "@/components/cards/JobCard";
+import { mockJobs } from "@/data/mockJobs";
+
+export type JobStatus = "pending" | "approved" | "rejected";
+
+export interface StoredJob extends Job {
+  status: JobStatus;
+  /** id of the hirer who posted the job; missing for the built-in sample jobs */
+  postedBy?: string;
+}
+
+export type NewJobInput = Omit<Job, "id" | "posted">;
+
+export const JOBS_STORAGE_KEY = "msu_jobs";
+
+/** The built-in sample jobs, all already approved. */
+export function seedJobs(): StoredJob[] {
+  return mockJobs.map((job) => ({ ...job, status: "approved" as const }));
+}
+
+export function loadJobs(storage: Pick<Storage, "getItem">): StoredJob[] {
+  try {
+    const raw = storage.getItem(JOBS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // unreadable storage falls back to the sample jobs
+  }
+  return seedJobs();
+}
+
+export function saveJobs(storage: Pick<Storage, "setItem">, jobs: StoredJob[]) {
+  try {
+    storage.setItem(JOBS_STORAGE_KEY, JSON.stringify(jobs));
+  } catch {
+    // storage full or unavailable: keep working in memory
+  }
+}
+
+/** A hirer's new job always starts as pending, newest first. */
+export function addPendingJob(jobs: StoredJob[], input: NewJobInput, postedBy: string): StoredJob[] {
+  const job: StoredJob = {
+    ...input,
+    id: `job-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    posted: `Posted ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`,
+    status: "pending",
+    postedBy,
+  };
+  return [job, ...jobs];
+}
+
+export function setJobStatus(jobs: StoredJob[], id: string, status: JobStatus): StoredJob[] {
+  return jobs.map((job) => (job.id === id ? { ...job, status } : job));
+}
+
+export const approvedJobs = (jobs: StoredJob[]) => jobs.filter((job) => job.status === "approved");
+export const pendingJobs = (jobs: StoredJob[]) => jobs.filter((job) => job.status === "pending");
+export const jobsPostedBy = (jobs: StoredJob[], userId: string) => jobs.filter((job) => job.postedBy === userId);

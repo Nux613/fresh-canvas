@@ -4,7 +4,7 @@ import { Layout } from "@/components/layout/Layout";
 import { JobCard } from "@/components/cards/JobCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { mockJobs } from "@/data/mockJobs";
+import { useJobs } from "@/contexts/JobsContext";
 
 const jobTypes = ["All", "Part-Time", "Flexible", "Weekend"];
 const locations = ["All Locations", "Main Campus", "Tech Center", "Remote/Flexible"];
@@ -14,7 +14,9 @@ export default function Jobs() {
   const [selectedType, setSelectedType] = useState("All");
   const [selectedLocation, setSelectedLocation] = useState("All Locations");
 
-  const filteredJobs = mockJobs.filter((job) => {
+  const { approvedJobs } = useJobs();
+
+  const filteredJobs = approvedJobs.filter((job) => {
     const matchesSearch = job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       job.company.toLowerCase().includes(searchQuery.toLowerCase()) ||
       job.description.toLowerCase().includes(searchQuery.toLowerCase());

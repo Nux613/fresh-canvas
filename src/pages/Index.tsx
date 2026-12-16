@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/layout/Layout";
 import { OkirPattern } from "@/components/decorative/OkirPattern";
 import { JobCard } from "@/components/cards/JobCard";
-import { mockJobs } from "@/data/mockJobs";
+import { useJobs } from "@/contexts/JobsContext";
 
 const features = [
   {
@@ -37,6 +37,8 @@ const stats = [
 ];
 
 export default function Index() {
+  const { approvedJobs } = useJobs();
+
   return (
     <Layout>
       {/* Hero Section */}
@@ -170,7 +172,7 @@ export default function Index() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {mockJobs.slice(0, 3).map((job, index) => (
+            {approvedJobs.slice(0, 3).map((job, index) => (
               <JobCard
                 key={job.id}
                 job={job}

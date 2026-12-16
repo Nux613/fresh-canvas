@@ -7,9 +7,22 @@ import { Textarea } from "@/components/ui/textarea";
 import { OkirPattern } from "@/components/decorative/OkirPattern";
 import { useToast } from "@/hooks/use-toast";
 import { JOB_CATEGORIES } from "@/data/mockJobs";
+import { useAuth } from "@/contexts/AuthContext";
+import { useJobs } from "@/contexts/JobsContext";
+import { jobsPostedBy, JobStatus } from "@/lib/jobsStore";
+import type { Job } from "@/components/cards/JobCard";
+
+const STATUS_STYLES: Record<JobStatus, { label: string; className: string }> = {
+  pending: { label: "Pending", className: "bg-secondary/20 text-secondary-foreground" },
+  approved: { label: "Approved", className: "bg-forest/10 text-forest-emerald" },
+  rejected: { label: "Rejected", className: "bg-destructive/10 text-destructive" },
+};
 
 export default function Hire() {
   const { toast } = useToast();
+  const { user } = useAuth();
+  const { jobs, postJob } = useJobs();
+  const myJobs = jobsPostedBy(jobs, user!.id);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
@@ -30,14 +43,38 @@ export default function Hire() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!formData.title.trim() || !formData.company.trim()) {
+      toast({
+        title: "Missing details",
+        description: "Please enter a job title and company/department.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsSubmitting(true);
 
     // Simulate API call
     await new Promise((resolve) => setTimeout(resolve, 1500));
 
+    const category = formData.category === "Others" ? formData.otherCategory.trim() || "Others" : formData.category;
+    postJob(
+      {
+        title: formData.title.trim(),
+        company: formData.company.trim(),
+        location: formData.location.trim(),
+        type: formData.type as Job["type"],
+        salary: formData.salary.trim(),
+        description: formData.description.trim(),
+        tags: category ? [category] : [],
+      },
+      user!.id
+    );
+
     toast({
-      title: "Job Posted Successfully!",
-      description: "Your job listing is now live and visible to students.",
+      title: "Job Submitted!",
+      description: "Your job listing is pending admin approval before students can see it.",
     });
 
     setFormData({
@@ -295,6 +332,40 @@ export default function Hire() {
                     </div>
                   </div>
                 </form>
+
+                {/* My Posted Jobs */}
+                <div className="bg-card rounded-xl border border-border p-6 md:p-8 mt-8">
+                  <h2 className="font-display text-xl font-semibold text-foreground mb-6">
+                    My Posted Jobs
+                  </h2>
+                  {myJobs.length > 0 ? (
+                    <ul className="space-y-3">
+                      {myJobs.map((job) => (
+                        <li
+                          key={job.id}
+                          data-testid="my-job"
+                          className="flex items-center justify-between gap-4 p-4 rounded-lg border border-border"
+                        >
+                          <div className="min-w-0">
+                            <p className="font-medium text-foreground truncate">{job.title}</p>
+                            <p className="text-sm text-muted-foreground truncate">
+                              {job.company} · {job.posted}
+                            </p>
+                          </div>
+                          <span
+                            className={`text-xs font-semibold px-3 py-1 rounded-full shrink-0 ${STATUS_STYLES[job.status].className}`}
+                          >
+                            {STATUS_STYLES[job.status].label}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      You haven't posted any jobs yet.
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
           </div>

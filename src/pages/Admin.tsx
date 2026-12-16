@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { 
   BarChart3, Users, Briefcase, TrendingUp, UserPlus, 
-  FileText, Clock
+  FileText, Clock, Check, X
 } from "lucide-react";
+import { useJobs } from "@/contexts/JobsContext";
 import { Layout } from "@/components/layout/Layout";
 import { StatCard } from "@/components/cards/StatCard";
 import { Button } from "@/components/ui/button";
@@ -45,6 +46,7 @@ const recentActivity = [
 
 export default function Admin() {
   const [dateRange, setDateRange] = useState("This Month");
+  const { pendingJobs, approveJob, rejectJob } = useJobs();
 
   return (
     <Layout showFooter={false}>
@@ -110,6 +112,49 @@ export default function Admin() {
               changeType="positive"
               icon={UserPlus}
             />
+          </div>
+        </section>
+
+        {/* Pending Jobs */}
+        <section className="container mx-auto px-4 pt-8">
+          <div className="bg-card rounded-xl border border-border p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="font-display font-semibold text-foreground">Pending Job Approvals</h3>
+              <span className="text-sm text-muted-foreground">{pendingJobs.length} pending</span>
+            </div>
+            {pendingJobs.length > 0 ? (
+              <div className="space-y-3">
+                {pendingJobs.map((job) => (
+                  <div
+                    key={job.id}
+                    data-testid="pending-job"
+                    className="flex flex-col md:flex-row md:items-center gap-4 p-4 rounded-lg border border-border"
+                  >
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-foreground">{job.title}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {[job.company, job.location, job.type, job.salary].filter(Boolean).join(" · ")}
+                      </p>
+                      {job.description && (
+                        <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{job.description}</p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Button variant="gold" size="sm" onClick={() => approveJob(job.id)}>
+                        <Check className="w-4 h-4 mr-1" />
+                        Approve
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => rejectJob(job.id)}>
+                        <X className="w-4 h-4 mr-1" />
+                        Reject
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">No jobs are waiting for approval.</p>
+            )}
           </div>
         </section>
 
