@@ -5,7 +5,7 @@ export type JobStatus = "pending" | "approved" | "rejected";
 
 export interface StoredJob extends Job {
   status: JobStatus;
-  /** id of the hirer who posted the job; missing for the built-in sample jobs */
+  /** id of the hirer who posted the job */
   postedBy?: string;
 }
 
@@ -13,9 +13,20 @@ export type NewJobInput = Omit<Job, "id" | "posted">;
 
 export const JOBS_STORAGE_KEY = "msu_jobs";
 
-/** The built-in sample jobs, all already approved. */
+/** User id of hirer@msu.edu.ph (see MOCK_USERS in AuthContext), who owns the built-in sample jobs. */
+export const SAMPLE_JOBS_OWNER_ID = "3";
+
+/** The built-in sample jobs, all already approved and owned by the demo hirer. */
 export function seedJobs(): StoredJob[] {
-  return mockJobs.map((job) => ({ ...job, status: "approved" as const }));
+  return mockJobs.map((job) => ({ ...job, status: "approved" as const, postedBy: SAMPLE_JOBS_OWNER_ID }));
+}
+
+/** Sample jobs saved before they had an owner get the demo hirer as owner. */
+function withSampleOwner(jobs: StoredJob[]): StoredJob[] {
+  const sampleIds = new Set(mockJobs.map((job) => job.id));
+  return jobs.map((job) =>
+    !job.postedBy && sampleIds.has(job.id) ? { ...job, postedBy: SAMPLE_JOBS_OWNER_ID } : job
+  );
 }
 
 export function loadJobs(storage: Pick<Storage, "getItem">): StoredJob[] {
@@ -23,7 +34,7 @@ export function loadJobs(storage: Pick<Storage, "getItem">): StoredJob[] {
     const raw = storage.getItem(JOBS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed;
+      if (Array.isArray(parsed)) return withSampleOwner(parsed);
     }
   } catch {
     // unreadable storage falls back to the sample jobs

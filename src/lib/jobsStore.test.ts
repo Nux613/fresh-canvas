@@ -30,6 +30,12 @@ describe("jobs store", () => {
     expect(jobs.every((j) => j.status === "approved")).toBe(true);
   });
 
+  it("makes hirer@msu.edu.ph (user id 3) the owner of the sample jobs, including ones saved earlier without an owner", () => {
+    expect(jobsPostedBy(loadJobs(emptyStorage), "3")).toHaveLength(mockJobs.length);
+    const old = JSON.stringify(mockJobs.map((job) => ({ ...job, status: "approved" })));
+    expect(jobsPostedBy(loadJobs({ getItem: () => old }), "3")).toHaveLength(mockJobs.length);
+  });
+
   it("saves a hirer's new job as pending, hidden from the approved list", () => {
     const jobs = addPendingJob(loadJobs(emptyStorage), input, "hirer-1");
     const posted = jobs.find((j) => j.title === "Lab Aide");
