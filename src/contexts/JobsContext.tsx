@@ -10,11 +10,15 @@ import {
   pendingJobs,
   saveJobs,
   setJobStatus,
+  visibleJobs,
 } from "@/lib/jobsStore";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface JobsContextType {
   jobs: StoredJob[];
   approvedJobs: StoredJob[];
+  /** What students see: approved listings from approved hirers. */
+  visibleJobs: StoredJob[];
   pendingJobs: StoredJob[];
   postJob: (input: NewJobInput, postedBy: string) => void;
   approveJob: (id: string) => void;
@@ -24,6 +28,8 @@ interface JobsContextType {
 const JobsContext = createContext<JobsContextType | undefined>(undefined);
 
 export function JobsProvider({ children }: { children: ReactNode }) {
+  const { approvedHirerIds } = useAuth();
+  const hirerKey = approvedHirerIds.join("|");
   const [jobs, setJobs] = useState<StoredJob[]>(() => loadJobs(localStorage));
 
   useEffect(() => {
@@ -44,12 +50,13 @@ export function JobsProvider({ children }: { children: ReactNode }) {
     return {
       jobs,
       approvedJobs: approvedJobs(jobs),
+      visibleJobs: visibleJobs(jobs, hirerKey ? hirerKey.split("|") : []),
       pendingJobs: pendingJobs(jobs),
       postJob: (input, postedBy) => setJobs((prev) => addPendingJob(prev, input, postedBy)),
       approveJob: (id) => updateStatus(id, "approved"),
       rejectJob: (id) => updateStatus(id, "rejected"),
     };
-  }, [jobs]);
+  }, [jobs, hirerKey]);
 
   return <JobsContext.Provider value={value}>{children}</JobsContext.Provider>;
 }

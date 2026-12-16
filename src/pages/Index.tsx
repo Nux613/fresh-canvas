@@ -37,7 +37,7 @@ const stats = [
 ];
 
 export default function Index() {
-  const { approvedJobs } = useJobs();
+  const { visibleJobs } = useJobs();
 
   return (
     <Layout>
@@ -172,7 +172,7 @@ export default function Index() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {approvedJobs.slice(0, 3).map((job, index) => (
+            {visibleJobs.slice(0, 3).map((job, index) => (
               <JobCard
                 key={job.id}
                 job={job}

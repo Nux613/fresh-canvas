@@ -2,12 +2,16 @@ import { createContext, useContext, useEffect, useState, ReactNode } from "react
 import {
   ACCOUNTS_STORAGE_KEY,
   Account,
+  HirerStatus,
   ProfileDetails,
   UserRole,
+  approvedHirerIds as getApprovedHirerIds,
   authenticate,
   loadAccounts,
+  pendingHirers as getPendingHirers,
   registerAccount,
   saveAccounts,
+  setHirerStatus,
   updateProfile as updateAccountProfile,
 } from "@/lib/accountsStore";
 
@@ -21,6 +25,15 @@ export interface User {
   role: UserRole;
 }
 
+/** What an admin sees about a hirer waiting for approval (never the password). */
+export interface PendingHirer {
+  id: string;
+  name: string;
+  email?: string;
+  description?: string;
+  contact?: string;
+}
+
 interface AuthContextType {
   user: User | null;
   /** The signed-in account's saved profile details (never includes the password). */
@@ -31,6 +44,11 @@ interface AuthContextType {
   updateProfile: (details: ProfileDetails) => void;
   logout: () => void;
   isAuthenticated: boolean;
+  pendingHirers: PendingHirer[];
+  /** Ids of hirers whose listings students may see. */
+  approvedHirerIds: string[];
+  approveHirer: (id: string) => void;
+  rejectHirer: (id: string) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -94,6 +112,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = () => setUserId(null);
 
+  const decideHirer = (id: string, status: HirerStatus) => setAccounts((prev) => setHirerStatus(prev, id, status));
+  const pendingHirers: PendingHirer[] = getPendingHirers(accounts).map(({ id, name, email, description, contact }) => ({
+    id,
+    name,
+    email,
+    description,
+    contact,
+  }));
+
   let profile: ProfileDetails | null = null;
   if (account) {
     const { name, contact, course, yearLevel, skills, description } = account;
@@ -101,7 +128,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, profile, login, signup, updateProfile, logout, isAuthenticated: !!user }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        profile,
+        login,
+        signup,
+        updateProfile,
+        logout,
+        isAuthenticated: !!user,
+        pendingHirers,
+        approvedHirerIds: getApprovedHirerIds(accounts),
+        approveHirer: (id) => decideHirer(id, "approved"),
+        rejectHirer: (id) => decideHirer(id, "rejected"),
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

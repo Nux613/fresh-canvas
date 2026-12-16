@@ -14,9 +14,9 @@ export default function Jobs() {
   const [selectedType, setSelectedType] = useState("All");
   const [selectedLocation, setSelectedLocation] = useState("All Locations");
 
-  const { approvedJobs } = useJobs();
+  const { visibleJobs } = useJobs();
 
-  const filteredJobs = approvedJobs.filter((job) => {
+  const filteredJobs = visibleJobs.filter((job) => {
     const matchesSearch = job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       job.company.toLowerCase().includes(searchQuery.toLowerCase()) ||
       job.description.toLowerCase().includes(searchQuery.toLowerCase());

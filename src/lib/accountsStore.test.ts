@@ -3,7 +3,10 @@ import {
   ACCOUNTS_STORAGE_KEY,
   Account,
   DEMO_ACCOUNTS,
+  approvedHirerIds,
   authenticate,
+  pendingHirers,
+  setHirerStatus,
   loadAccounts,
   registerAccount,
   saveAccounts,
@@ -96,5 +99,25 @@ describe("accounts store", () => {
       contact: "cafe@example.com",
       email: "cafe@example.com",
     });
+  });
+
+  it("starts a new hirer as pending until an admin approves or rejects them", () => {
+    const { accounts, account } = signUp(DEMO_ACCOUNTS, hirer);
+    expect(account.status).toBe("pending");
+    expect(pendingHirers(accounts).map((a) => a.id)).toEqual([account.id]);
+    expect(approvedHirerIds(accounts)).not.toContain(account.id);
+
+    const approved = setHirerStatus(accounts, account.id, "approved");
+    expect(pendingHirers(approved)).toHaveLength(0);
+    expect(approvedHirerIds(approved)).toContain(account.id);
+
+    const rejected = setHirerStatus(accounts, account.id, "rejected");
+    expect(pendingHirers(rejected)).toHaveLength(0);
+    expect(approvedHirerIds(rejected)).not.toContain(account.id);
+  });
+
+  it("never lists students as pending hirers", () => {
+    const { accounts } = signUp(DEMO_ACCOUNTS, student);
+    expect(pendingHirers(accounts)).toHaveLength(0);
   });
 });

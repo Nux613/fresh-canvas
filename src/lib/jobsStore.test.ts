@@ -9,6 +9,7 @@ import {
   pendingJobs,
   saveJobs,
   setJobStatus,
+  visibleJobs,
 } from "@/lib/jobsStore";
 
 const input = {
@@ -67,5 +68,15 @@ describe("jobs store", () => {
     saveJobs(storage, jobs);
     expect(data[JOBS_STORAGE_KEY]).toBeTruthy();
     expect(loadJobs(storage)).toEqual(jobs);
+  });
+
+  it("shows students a listing only when both the listing and its hirer are approved", () => {
+    const jobs = addPendingJob([], input, "hirer-1");
+    const approvedListing = setJobStatus(jobs, jobs[0].id, "approved");
+
+    expect(visibleJobs(approvedListing, ["hirer-1"])).toHaveLength(1);
+    expect(visibleJobs(approvedListing, [])).toHaveLength(0); // hirer pending or rejected
+    expect(visibleJobs(jobs, ["hirer-1"])).toHaveLength(0); // listing still pending
+    expect(visibleJobs(setJobStatus(jobs, jobs[0].id, "rejected"), ["hirer-1"])).toHaveLength(0);
   });
 });

@@ -67,5 +67,8 @@ export function setJobStatus(jobs: StoredJob[], id: string, status: JobStatus): 
 }
 
 export const approvedJobs = (jobs: StoredJob[]) => jobs.filter((job) => job.status === "approved");
+/** Students see a listing only when both the listing and the hirer who posted it are approved. */
+export const visibleJobs = (jobs: StoredJob[], approvedHirerIds: string[]) =>
+  approvedJobs(jobs).filter((job) => !!job.postedBy && approvedHirerIds.includes(job.postedBy));
 export const pendingJobs = (jobs: StoredJob[]) => jobs.filter((job) => job.status === "pending");
 export const jobsPostedBy = (jobs: StoredJob[], userId: string) => jobs.filter((job) => job.postedBy === userId);
