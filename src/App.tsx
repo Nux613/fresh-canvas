@@ -12,6 +12,7 @@ import Auth from "./pages/Auth";
 import Jobs from "./pages/Jobs";
 import MyApplications from "./pages/MyApplications";
 import Hire from "./pages/Hire";
+import Profile from "./pages/Profile";
 import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 
@@ -50,6 +51,14 @@ const App = () => (
               element={
                 <ProtectedRoute allowedRoles={["hirer"]}>
                   <Hire />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute allowedRoles={["student", "hirer"]}>
+                  <Profile />
                 </ProtectedRoute>
               }
             />

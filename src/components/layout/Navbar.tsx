@@ -21,10 +21,12 @@ export function Navbar() {
         return [
           { href: "/jobs", label: "Find Jobs", icon: Briefcase },
           { href: "/applications", label: "My Applications", icon: FileText },
+          { href: "/profile", label: "Profile", icon: User },
         ];
       case "hirer":
         return [
           { href: "/hire", label: "Post Jobs", icon: Users },
+          { href: "/profile", label: "Profile", icon: User },
         ];
       case "admin":
         return [

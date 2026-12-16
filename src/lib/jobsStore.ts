@@ -13,7 +13,7 @@ export type NewJobInput = Omit<Job, "id" | "posted">;
 
 export const JOBS_STORAGE_KEY = "msu_jobs";
 
-/** User id of hirer@msu.edu.ph (see MOCK_USERS in AuthContext), who owns the built-in sample jobs. */
+/** User id of hirer@msu.edu.ph (see DEMO_ACCOUNTS in accountsStore), who owns the built-in sample jobs. */
 export const SAMPLE_JOBS_OWNER_ID = "3";
 
 /** The built-in sample jobs, all already approved and owned by the demo hirer. */

@@ -55,7 +55,7 @@ export default function Auth() {
         setError("Invalid credentials. Please try again.");
       }
     } else {
-      const success = signup({
+      const signupError = signup({
         idNumber: selectedRole === "student" ? formData.idNumber : undefined,
         email: selectedRole !== "student" ? formData.email : undefined,
         name: formData.name,
@@ -63,11 +63,11 @@ export default function Auth() {
         role: selectedRole,
       });
 
-      if (success) {
+      if (!signupError) {
         toast({ title: "Account created!", description: "Welcome to MSU Part-Time JobApp" });
         navigateByRole(selectedRole);
       } else {
-        setError("Signup failed. Please try again.");
+        setError(signupError);
       }
     }
   };
@@ -116,8 +116,8 @@ export default function Auth() {
             <Label className="text-sm font-medium text-foreground mb-3 block">
               I am a...
             </Label>
-            <div className="grid grid-cols-3 gap-2">
-              {roles.map((role) => (
+            <div className={`grid gap-2 ${isLogin ? "grid-cols-3" : "grid-cols-2"}`}>
+              {roles.filter((role) => isLogin || role.id !== "admin").map((role) => (
                 <button
                   key={role.id}
                   type="button"
@@ -145,11 +145,11 @@ export default function Auth() {
             {/* Name field (signup only) */}
             {!isLogin && (
               <div>
-                <Label htmlFor="name">Full Name</Label>
+                <Label htmlFor="name">{selectedRole === "student" ? "Full Name" : "Business or Office Name"}</Label>
                 <Input
                   id="name"
                   type="text"
-                  placeholder="Rayan Abdullah"
+                  placeholder={selectedRole === "student" ? "Rayan Abdullah" : "MSU Registrar's Office"}
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className="mt-1"
@@ -247,6 +247,8 @@ export default function Auth() {
             <button
               type="button"
               onClick={() => {
+                // admin accounts can't be created through sign-up
+                if (isLogin && selectedRole === "admin") setSelectedRole("student");
                 setIsLogin(!isLogin);
                 setError("");
               }}

@@ -1,6 +1,17 @@
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import {
+  ACCOUNTS_STORAGE_KEY,
+  Account,
+  ProfileDetails,
+  UserRole,
+  authenticate,
+  loadAccounts,
+  registerAccount,
+  saveAccounts,
+  updateProfile as updateAccountProfile,
+} from "@/lib/accountsStore";
 
-export type UserRole = "student" | "hirer" | "admin";
+export type { UserRole };
 
 export interface User {
   id: string;
@@ -12,80 +23,85 @@ export interface User {
 
 interface AuthContextType {
   user: User | null;
+  /** The signed-in account's saved profile details (never includes the password). */
+  profile: ProfileDetails | null;
   login: (credentials: { idNumber?: string; email?: string; password: string; role: UserRole }) => boolean;
-  signup: (data: { idNumber?: string; email?: string; name: string; password: string; role: UserRole }) => boolean;
+  /** Returns an error message, or null when the account was created and signed in. */
+  signup: (data: { idNumber?: string; email?: string; name: string; password: string; role: UserRole }) => string | null;
+  updateProfile: (details: ProfileDetails) => void;
   logout: () => void;
   isAuthenticated: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Hardcoded users for prototype
-const MOCK_USERS: User[] = [
-  { id: "1", idNumber: "2026-0001", name: "Rayan Abdullah", role: "student" },
-  { id: "2", idNumber: "2026-0002", name: "Maria Santos", role: "student" },
-  { id: "3", email: "hirer@msu.edu.ph", name: "HR Department", role: "hirer" },
-  { id: "4", email: "admin@msu.edu.ph", name: "System Admin", role: "admin" },
-];
+const SESSION_KEY = "msu_user";
 
-// Hardcoded passwords (prototype only)
-const MOCK_PASSWORDS: Record<string, string> = {
-  "2026-0001": "student123",
-  "2026-0002": "student123",
-  "hirer@msu.edu.ph": "hirer123",
-  "admin@msu.edu.ph": "admin123",
-};
+const toUser = (a: Account): User => ({ id: a.id, idNumber: a.idNumber, email: a.email, name: a.name, role: a.role });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(() => {
-    const stored = localStorage.getItem("msu_user");
-    return stored ? JSON.parse(stored) : null;
+  const [accounts, setAccounts] = useState<Account[]>(() => loadAccounts(localStorage));
+  const [userId, setUserId] = useState<string | null>(() => {
+    try {
+      const stored = localStorage.getItem(SESSION_KEY);
+      return stored ? (JSON.parse(stored)?.id ?? null) : null;
+    } catch {
+      return null;
+    }
   });
 
-  const login = (credentials: { idNumber?: string; email?: string; password: string; role: UserRole }): boolean => {
-    const identifier = credentials.role === "student" ? credentials.idNumber : credentials.email;
-    
-    if (!identifier || !MOCK_PASSWORDS[identifier]) {
-      return false;
-    }
-    
-    if (MOCK_PASSWORDS[identifier] !== credentials.password) {
-      return false;
-    }
+  // A session only counts while its account still exists
+  const account = accounts.find((a) => a.id === userId) ?? null;
+  const user = account ? toUser(account) : null;
 
-    const foundUser = MOCK_USERS.find(u => 
-      (u.idNumber === identifier || u.email === identifier) && u.role === credentials.role
-    );
+  useEffect(() => {
+    saveAccounts(localStorage, accounts);
+  }, [accounts]);
 
-    if (foundUser) {
-      setUser(foundUser);
-      localStorage.setItem("msu_user", JSON.stringify(foundUser));
-      return true;
-    }
-    return false;
-  };
+  useEffect(() => {
+    if (account) localStorage.setItem(SESSION_KEY, JSON.stringify(toUser(account)));
+    else localStorage.removeItem(SESSION_KEY);
+  }, [account]);
 
-  const signup = (data: { idNumber?: string; email?: string; name: string; password: string; role: UserRole }): boolean => {
-    // Prototype: just create a new user
-    const newUser: User = {
-      id: Date.now().toString(),
-      idNumber: data.idNumber,
-      email: data.email,
-      name: data.name,
-      role: data.role,
+  // Pick up accounts created in another tab
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === ACCOUNTS_STORAGE_KEY) setAccounts(loadAccounts(localStorage));
     };
-    setUser(newUser);
-    localStorage.setItem("msu_user", JSON.stringify(newUser));
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  const login: AuthContextType["login"] = (credentials) => {
+    const found = authenticate(accounts, credentials);
+    if (!found) return false;
+    setUserId(found.id);
     return true;
   };
 
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem("msu_user");
+  const signup: AuthContextType["signup"] = (data) => {
+    const result = registerAccount(accounts, data);
+    if ("error" in result) return result.error;
+    setAccounts(result.accounts);
+    setUserId(result.account.id);
+    return null;
   };
 
+  const updateProfile = (details: ProfileDetails) => {
+    if (!userId) return;
+    setAccounts((prev) => updateAccountProfile(prev, userId, details));
+  };
+
+  const logout = () => setUserId(null);
+
+  let profile: ProfileDetails | null = null;
+  if (account) {
+    const { name, contact, course, yearLevel, skills, description } = account;
+    profile = { name, contact, course, yearLevel, skills, description };
+  }
+
   return (
-    <AuthContext.Provider value={{ user, login, signup, logout, isAuthenticated: !!user }}>
+    <AuthContext.Provider value={{ user, profile, login, signup, updateProfile, logout, isAuthenticated: !!user }}>
       {children}
     </AuthContext.Provider>
   );
