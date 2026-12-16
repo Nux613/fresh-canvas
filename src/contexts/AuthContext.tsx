@@ -23,7 +23,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 // Hardcoded users for prototype
 const MOCK_USERS: User[] = [
   { id: "1", idNumber: "2026-0001", name: "Juan Dela Cruz", role: "student" },
-  { id: "2", idNumber: "2024-0002", name: "Maria Santos", role: "student" },
+  { id: "2", idNumber: "2026-0002", name: "Maria Santos", role: "student" },
   { id: "3", email: "hirer@msu.edu.ph", name: "HR Department", role: "hirer" },
   { id: "4", email: "admin@msu.edu.ph", name: "System Admin", role: "admin" },
 ];
@@ -31,7 +31,7 @@ const MOCK_USERS: User[] = [
 // Hardcoded passwords (prototype only)
 const MOCK_PASSWORDS: Record<string, string> = {
   "2026-0001": "student123",
-  "2024-0002": "student123",
+  "2026-0002": "student123",
   "hirer@msu.edu.ph": "hirer123",
   "admin@msu.edu.ph": "admin123",
 };

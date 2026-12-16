@@ -82,7 +82,7 @@ export function Footer() {
         {/* Bottom */}
         <div className="mt-12 pt-8 border-t border-gold-warm/20 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-gold-muted/60 text-sm text-center md:text-left">
-            © 2024 MSU Part-Time JobApp. All rights reserved.
+            © 2026 MSU Part-Time JobApp. All rights reserved.
           </p>
           <p className="text-gold-muted/60 text-xs text-center italic">
             Inspired by the rich heritage of Maranao Okir artistry
