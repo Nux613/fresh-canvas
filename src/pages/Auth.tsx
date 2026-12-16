@@ -164,7 +164,7 @@ export default function Auth() {
                 <Input
                   id="idNumber"
                   type="text"
-                  placeholder="2024-0001"
+                  placeholder="2026-0001"
                   value={formData.idNumber}
                   onChange={(e) => setFormData({ ...formData, idNumber: e.target.value })}
                   className="mt-1"
@@ -229,7 +229,7 @@ export default function Auth() {
             {isLogin && (
               <div className="bg-muted/50 rounded-lg p-3 text-xs text-muted-foreground">
                 <p className="font-medium mb-1">Demo Credentials:</p>
-                {selectedRole === "student" && <p>ID: 2024-0001 | Pass: student123</p>}
+                {selectedRole === "student" && <p>ID: 2026-0001 | Pass: student123</p>}
                 {selectedRole === "hirer" && <p>Email: hirer@msu.edu.ph | Pass: hirer123</p>}
                 {selectedRole === "admin" && <p>Email: admin@msu.edu.ph | Pass: admin123</p>}
               </div>
