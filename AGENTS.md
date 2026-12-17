@@ -11,3 +11,6 @@
 ## Accounts data
 - Accounts (demo and signed-up) and their profile details live in one localStorage list, with pure rules and tests in `src/lib/accountsStore.ts` / `.test.ts`; `AuthContext` only holds the list and the signed-in account id. Why: same split as jobs and applications, and sign-up, login and Profile must read one source.
 - Demo account ids stay fixed in `DEMO_ACCOUNTS`. Why: jobs and applications reference users by id.
+
+## Subscriptions data
+- Premium is simulated: rules and tests live in `src/lib/subscriptionsStore.ts` / `.test.ts`, persisted to localStorage by user id; no payment provider is involved. Why: prototype only, same pure-rules split as the other stores.
